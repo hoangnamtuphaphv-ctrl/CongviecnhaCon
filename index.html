@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Giao diện Con - Baorcantien</title>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-database-compat.js"></script>
+</head>
+<body>
+    <h2>Nhiệm vụ của Con: Baorcantien</h2>
+    <div id="taskList"></div>
+
+    <script>
+        const firebaseConfig = { databaseURL: "https://viecnha-94d10-default-rtdb.asia-southeast1.firebasedatabase.app" };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database().ref('Baorcantien');
+
+        db.on('value', (s) => {
+            let html = '';
+            s.forEach(c => {
+                let t = c.val();
+                html += `<div style="border:1px solid #ddd; padding:10px; margin:5px;">
+                    <strong>${t.name}</strong> (${t.status})<br>
+                    ${t.status === 'new' ? `<button onclick="db.child('${c.key}').update({status: 'doing'})">Nhận việc</button>` : ''}
+                    ${t.status === 'doing' ? `Quay video: <input type="file" accept="video/*" capture="environment" onchange="db.child('${c.key}').update({status: 'pending'})">` : ''}
+                    ${t.status === 'pending' ? `<em>Đang chờ Ba duyệt...</em>` : ''}
+                    ${t.status === 'done' ? `<em>Đã hoàn thành!</em>` : ''}
+                </div>`;
+            });
+            document.getElementById('taskList').innerHTML = html || "Chưa có nhiệm vụ nào.";
+        });
+    </script>
+</body>
+  </html>
